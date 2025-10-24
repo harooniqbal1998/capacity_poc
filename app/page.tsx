@@ -1,18 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Device, SeverityStatus } from '@/lib/types';
+import { Device, SeverityStatus, KPI } from '@/lib/types';
 import { generateDevices, updateDeviceKPI } from '@/lib/dataGenerator';
 import { filterDevices } from '@/lib/utils';
 import SummaryCards from '@/components/SummaryCards';
 import DeviceGrid from '@/components/DeviceGrid';
-import FilterCheckbox from '@/components/FilterCheckbox';
+import KPISelector from '@/components/KPISelector';
 
 export default function Home() {
   const [allDevices, setAllDevices] = useState<Device[]>([]);
   const [severityFilter, setSeverityFilter] = useState<SeverityStatus | null>(null);
   const [showOnlyWithEvents, setShowOnlyWithEvents] = useState(false);
   const [showOnlyForecast, setShowOnlyForecast] = useState(false);
+  const [selectedKPIs, setSelectedKPIs] = useState<(keyof KPI)[]>(['cpu', 'disk', 'throughput']);
 
   // Initialize devices on mount
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function Home() {
       setAllDevices(prevDevices =>
         prevDevices.map(device => updateDeviceKPI(device))
       );
-    }, 60000); 
+    }, 30000); 
 
     return () => clearInterval(interval);
   }, []);
@@ -61,12 +62,29 @@ export default function Home() {
           onForecastFilterChange={setShowOnlyForecast}
         />
 
+        {/* KPI Selector and Device Grid Header */}
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Resource details
+            </h2>
+            <p className="text-sm text-gray-600 mt-1">
+              List of devices showcasing key device metrics
+            </p>
+          </div>
+          <KPISelector
+            selectedKPIs={selectedKPIs}
+            onKPIsChange={setSelectedKPIs}
+          />
+        </div>
+
         {/* Device Grid */}
         <DeviceGrid 
           devices={filteredDevices}
           showOnlyWithEvents={showOnlyWithEvents}
           onFilterChange={setShowOnlyWithEvents}
           eventCount={devicesWithEvents}
+          selectedKPIs={selectedKPIs}
         />
       </div>
     </div>

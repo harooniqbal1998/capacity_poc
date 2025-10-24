@@ -101,6 +101,9 @@ export function updateDeviceKPI(device: Device): Device {
   // 5% chance of spike, 95% chance of small Markov-like changes
   const shouldSpike = Math.random() < 0.05;
   
+  // 10% chance to update forecasted metrics
+  const shouldUpdateForecast = Math.random() < 0.1;
+  
   if (shouldSpike) {
     // Spike: jump to a high value then gradually come back down
     const spikeKpi = Math.random() < 0.5 ? 'cpu' : Math.random() < 0.5 ? 'disk' : 'throughput';
@@ -112,6 +115,7 @@ export function updateDeviceKPI(device: Device): Device {
         ...currentKpi,
         [spikeKpi]: spikeValue,
       },
+      forecasted_metrics: shouldUpdateForecast ? generateForecastedMetrics() : device.forecasted_metrics,
     };
   }
   
@@ -149,6 +153,7 @@ export function updateDeviceKPI(device: Device): Device {
       packet_loss: updateValue(currentKpi.packet_loss),
       response_time: updateValue(currentKpi.response_time),
     },
+    forecasted_metrics: shouldUpdateForecast ? generateForecastedMetrics() : device.forecasted_metrics,
   };
 }
 

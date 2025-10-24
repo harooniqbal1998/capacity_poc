@@ -5,24 +5,32 @@ import HiddenKPIsTooltip from './HiddenKPIsTooltip';
 
 interface DeviceCardProps {
   device: Device;
+  selectedKPIs: (keyof KPI)[];
 }
 
-export default function DeviceCard({ device }: DeviceCardProps) {
-  // Only show CPU, Disk, and Throughput
-  const visibleKpis: [keyof KPI, number][] = [
-    ['cpu', device.kpi.cpu],
-    ['disk', device.kpi.disk],
-    ['throughput', device.kpi.throughput],
+export default function DeviceCard({ device, selectedKPIs }: DeviceCardProps) {
+  // All KPIs
+  const allKPIs: (keyof KPI)[] = [
+    'cpu',
+    'disk',
+    'throughput',
+    'latency',
+    'memory',
+    'bandwidth',
+    'packet_loss',
+    'response_time',
   ];
 
-  // Hidden KPIs for tooltip
-  const hiddenKpis: [keyof KPI, number][] = [
-    ['latency', device.kpi.latency],
-    ['memory', device.kpi.memory],
-    ['bandwidth', device.kpi.bandwidth],
-    ['packet_loss', device.kpi.packet_loss],
-    ['response_time', device.kpi.response_time],
-  ];
+  // Visible KPIs based on user selection
+  const visibleKpis: [keyof KPI, number][] = selectedKPIs.map(kpi => [
+    kpi,
+    device.kpi[kpi]
+  ]);
+
+  // Hidden KPIs (all KPIs not selected) for tooltip
+  const hiddenKpis: [keyof KPI, number][] = allKPIs
+    .filter(kpi => !selectedKPIs.includes(kpi))
+    .map(kpi => [kpi, device.kpi[kpi]]);
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm hover:shadow-md transition-all">
