@@ -25,7 +25,7 @@ export default function Home() {
       setAllDevices(prevDevices =>
         prevDevices.map(device => updateDeviceKPI(device))
       );
-    }, 120000); 
+    }, 60000); 
 
     return () => clearInterval(interval);
   }, []);
